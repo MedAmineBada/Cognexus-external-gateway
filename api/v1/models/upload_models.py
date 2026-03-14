@@ -1,0 +1,10 @@
+from typing import List
+
+from pydantic import BaseModel
+
+
+class FilesUploadRequestModel(BaseModel):
+    """Model for uploading multiple images to a specific Cloudinary folder."""
+    folder: str
+    filenames: List[str]
+    files: List[str]

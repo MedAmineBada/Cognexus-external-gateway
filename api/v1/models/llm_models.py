@@ -15,4 +15,4 @@ class AnswerResponse(BaseModel):
     """
     Represents the response from the LLM.
     """
-    answer: Any
+    response: Any

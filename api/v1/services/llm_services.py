@@ -2,34 +2,41 @@
 This module provides the services for the LLMORC API, handling the interaction
 with the underlying language model.
 """
+import asyncio
+
 from api.v1.models.llm_models import PromptRequest, AnswerResponse
-from config import llm
-import json
-import re
 
-async def ask_question(request: PromptRequest):
-    """
-    Asks a question to the language model and processes the response.
+from config import llm_gemini, llm_groq
 
-    The function sends the user's prompt to the language model. It then cleans
-    the response by removing any markdown JSON fences (e.g., ```json) before
-    parsing the cleaned text into a JSON object.
 
-    Args:
-        request: A QuestionRequest object containing the user's prompt.
-
-    Returns:
-        An AnswerResponse object containing the parsed answer from the language model.
-    """
+async def send_prompt(request: PromptRequest):
     prompt = request.prompt
-    response = await llm.acomplete(prompt)
 
-    text = str(response)
+    # Try Gemini first (3 attempts)
+    for attempt in range(3):
+        try:
+            response = await llm_gemini.acomplete(prompt)
+            return AnswerResponse(response=response.text)
+        except Exception as e:
+            # Extract just the error code and message, not the full details
+            error_msg = str(e).split('.')[0] if '.' in str(e) else str(e)[:100]
+            print(f"Gemini attempt {attempt + 1}/3 failed: {error_msg}")
+            if attempt < 2:
+                await asyncio.sleep(2)
 
-    text = re.sub(r"```json|```", "", text).strip()
+    print("Gemini failed after 3 attempts, switching to Groq")
 
-    parsed = json.loads(text)
+    # Fallback to Groq (3 attempts)
+    for attempt in range(3):
+        try:
+            response = await llm_groq.acomplete(prompt)
+            return AnswerResponse(response=response.text)
+        except Exception as e:
+            error_msg = str(e).split('.')[0] if '.' in str(e) else str(e)[:100]
+            print(f"Groq attempt {attempt + 1}/3 failed: {error_msg}")
+            if attempt < 2:
+                await asyncio.sleep(5)
 
-    return AnswerResponse(
-        answer=parsed
-    )
+    # Both failed
+    print("Both Gemini and Groq failed after 3 attempts each")
+    raise Exception("Both Gemini and Groq failed after 3 attempts each")

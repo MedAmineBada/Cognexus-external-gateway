@@ -4,13 +4,13 @@ This module defines the routes for the LLMORC API.
 from fastapi import APIRouter
 
 from api.v1.models.llm_models import PromptRequest, AnswerResponse
-from api.v1.services.llm_services import ask_question
+from api.v1.services.llm_services import send_prompt
 
-router = APIRouter(prefix="/llm")
+router = APIRouter()
 
 @router.post("/prompt", response_model=AnswerResponse)
 async def send(question: PromptRequest):
     """
     Receives a question, sends it to the LLMORC service, and returns the answer.
     """
-    return await ask_question(question)
+    return await send_prompt(question)
