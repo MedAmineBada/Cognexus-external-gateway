@@ -2,7 +2,7 @@
 This module provides the services for the LLMORC API, handling the interaction
 with the underlying language model.
 """
-from api.v1.models.llm_orc_models import PromptRequest, AnswerResponse
+from api.v1.models.llm_models import PromptRequest, AnswerResponse
 from config import llm
 import json
 import re
