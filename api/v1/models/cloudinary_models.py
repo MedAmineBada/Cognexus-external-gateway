@@ -8,3 +8,7 @@ class FilesUploadRequestModel(BaseModel):
     folder: str
     filenames: List[str]
     files: List[str]
+
+class MoveModel(BaseModel):
+    public_id: str
+    dest_folder: str

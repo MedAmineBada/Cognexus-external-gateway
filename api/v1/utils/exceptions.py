@@ -16,6 +16,16 @@ class UnprocessableContent(CustomException):
     def __init__(self,message: str = "Resource not found."):
         super().__init__(status.HTTP_422_UNPROCESSABLE_CONTENT, message)
 
+class LLMServiceException(CustomException):
+    """Raised when both LLM services (Gemini and Groq) fail."""
+    def __init__(self, message: str = "Both Gemini and Groq failed after multiple attempts."):
+        super().__init__(status.HTTP_503_SERVICE_UNAVAILABLE, message)
+
+class CloudinaryAPIException(CustomException):
+    """Raised when there's an error interacting with the Cloudinary API."""
+    def __init__(self, message: str = "Error interacting with Cloudinary API."):
+        super().__init__(status.HTTP_500_INTERNAL_SERVER_ERROR, message)
+
 
 async def exception_handler(req, exc):
     """Global handler for unexpected generic exceptions."""

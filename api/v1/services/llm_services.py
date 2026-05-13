@@ -5,6 +5,7 @@ with the underlying language model.
 import asyncio
 
 from api.v1.models.llm_models import PromptRequest, AnswerResponse
+from api.v1.utils.exceptions import LLMServiceException
 
 from config import llm_gemini, llm_groq
 
@@ -39,4 +40,4 @@ async def send_prompt(request: PromptRequest):
 
     # Both failed
     print("Both Gemini and Groq failed after 3 attempts each")
-    raise Exception("Both Gemini and Groq failed after 3 attempts each")
+    raise LLMServiceException("Both Gemini and Groq failed after 3 attempts each")
